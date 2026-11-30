@@ -23,13 +23,21 @@ if (!/^[\x20-\x7E]+$/.test(ENTRY)) {
   throw new Error("entry must be printable ASCII only");
 }
 
+// Output filename, named once so a typo in the write path and the read-back
+// path can never drift apart.
+const ENTRY_FILE = "entry.txt";
+
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
-const file = join(outDir, "entry.txt");
+const file = join(outDir, ENTRY_FILE);
 writeFileSync(file, ENTRY, "utf8");
 
 // Read back and verify the bytes on disk are exactly the entry, character
 // for character - a silent write truncation must fail loudly, not score 0.
-if (readFileSync(file, "utf8") !== ENTRY) {
+const written = readFileSync(file);
+if (written.length !== ENTRY.length) {
+  throw new Error(`read-back byte length ${written.length} differs from entry length ${ENTRY.length}`);
+}
+if (written.toString("utf8") !== ENTRY) {
   throw new Error("read-back mismatch: written file differs from ENTRY");
 }
