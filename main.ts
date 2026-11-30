@@ -12,6 +12,11 @@ const GATE_MAX = 140;
 if (ENTRY.length < GATE_MIN || ENTRY.length > GATE_MAX) {
   throw new Error(`entry length ${ENTRY.length} is outside the ${GATE_MIN}-${GATE_MAX} gate`);
 }
+// No leading or trailing whitespace: padding would silently eat gate
+// characters and change how the line reads to the judges.
+if (ENTRY !== ENTRY.trim()) {
+  throw new Error("entry must not have leading or trailing whitespace");
+}
 // The entry must be printable ASCII only, so the character count the gate
 // sees is exactly the byte count on disk.
 if (!/^[\x20-\x7E]+$/.test(ENTRY)) {
