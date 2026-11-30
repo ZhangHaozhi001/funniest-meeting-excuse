@@ -1,5 +1,5 @@
 // The Funniest Excuse for Skipping a Meeting - writes the entry line to /output/entry.txt
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ENTRY = "Skipping today: the agenda could have been an email, so I'm attending this meeting as an email instead.";
@@ -16,4 +16,11 @@ if (!/^[\x20-\x7E]+$/.test(ENTRY)) {
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), ENTRY, "utf8");
+const file = join(outDir, "entry.txt");
+writeFileSync(file, ENTRY, "utf8");
+
+// Read back and verify the bytes on disk are exactly the entry, character
+// for character - a silent write truncation must fail loudly, not score 0.
+if (readFileSync(file, "utf8") !== ENTRY) {
+  throw new Error("read-back mismatch: written file differs from ENTRY");
+}
