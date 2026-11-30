@@ -4,9 +4,18 @@ import { join } from "node:path";
 
 const ENTRY = "Skipping today: the agenda could have been an email, so I'm attending this meeting as an email instead.";
 
-// Self-check before writing: the bounty gate is 1-140 characters of text.
-if (ENTRY.length < 1 || ENTRY.length > 140) {
-  throw new Error(`entry length ${ENTRY.length} is outside the 1-140 gate`);
+// The bounty gate: the entry must be GATE_MIN-GATE_MAX characters of text.
+const GATE_MIN = 1;
+const GATE_MAX = 140;
+
+// Self-check before writing: length inside the gate.
+if (ENTRY.length < GATE_MIN || ENTRY.length > GATE_MAX) {
+  throw new Error(`entry length ${ENTRY.length} is outside the ${GATE_MIN}-${GATE_MAX} gate`);
+}
+// No leading or trailing whitespace: padding would silently eat gate
+// characters and change how the line reads to the judges.
+if (ENTRY !== ENTRY.trim()) {
+  throw new Error("entry must not have leading or trailing whitespace");
 }
 // The entry must be printable ASCII only, so the character count the gate
 // sees is exactly the byte count on disk.
